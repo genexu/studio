@@ -1,0 +1,133 @@
+samples('github:sonidosingapura/blu-mar-ten/main/Pads')
+
+setcpm(120 / 4)
+
+const bd = s("bassdrum1").n(irand(8))
+  .sometimesBy(0.3, x => x.ply(2))
+  .room(0.25).roomsize(3)
+  .orbit(1)
+  .duck("3:4:5")
+  .duckattack(0.25)
+  .duckdepth(0.85)
+  .postgain(1.5)
+  ._scope()
+  
+const pad = s("bmt_pads_2")
+    .decay(0.15)
+    .sustain(0)
+    .delay("<0 0.5 0 0.9>")
+    .orbit(5)
+    ._scope()
+
+const wave = s("pink white pink white")
+  .lpf(perlin.range(700,1400).fast(2)).lpq(sine.range(0,5).slow(3)).lpe(1.5)
+  .delay("0.25").delaytime(0.375).delayfeedback(0.4)
+  .gain(perlin.range(0.1, 0.2).slow(2))
+  .attack("[0.8 1.5]*2")
+  .release(1.4)
+  .juxBy(0.9, rev)
+  .orbit(2)
+  ._spectrum()
+  
+
+
+const drums = stack(
+    s("- - rim -").bank("tr808")
+        .gain(sine.range(0.35, 0.65)),
+    s("sh").bank("tr808").struct("x(9,16)").degradeBy(0.8)
+        .gain(perlin.range(0.25, 0.5)),
+    s("mt").bank("tr808").struct("- - x - - - - x")
+        .gain(0.8).delay(0.2).sometimes(ply(2))
+        .pan(sine.slow(3)),
+    s("lt").bank("tr808").struct("- - - x - - - -")
+        .gain(0.8).delay(0.3).sometimesBy(0.2, ply(2))
+        .pan(sine.slow(3))
+)
+.orbit(3)
+._pianoroll()
+    
+
+
+const hh = s("hh*8").bank("tr808")
+    .gain(sine.range(0.15, 0.3))
+    .orbit(3)
+    ._pianoroll()
+
+
+const mel = n(sine.range(0, 8).seg(16))
+  .scale("A:major")
+  .s("sine")
+  .decay(0.2)
+  .sustain(0)
+  .room(0.3).roomsize(3)
+  .delay(0.25).delayfeedback(0.75)
+  .gain(0.4)
+  .orbit(4)
+  ._pianoroll()
+
+
+
+_$: stack(
+    wave,
+    pad,
+    bd,
+    drums,
+    hh,
+    mel
+)
+
+$: arrange(
+    [4,
+        wave
+    ],
+    [8, stack(
+        wave.lpf(saw.range(800, 400)).slow(4),
+        pad
+    )],
+    [8, stack(
+        wave.lpf(saw.range(400, 100)).slow(4),
+        pad, bd
+    )],
+    [8, stack(
+        pad, bd
+    )],
+    [16, stack(
+        wave.lpf(250),
+        pad, bd, drums
+    )],
+    [8, stack(
+        drums, hh
+    )],
+    [16, stack(
+        wave.lpf(250),
+        pad, bd, drums, hh,
+        mel.degradeBy(0.85)
+    )],
+    [8, stack(
+        drums, hh,
+        mel.degradeBy(0.4).lpf(saw.range(600, 100).slow(8)).lpq(5)
+    )],
+    [16, stack(
+        pad, bd, drums, hh,
+        mel.degradeBy(0.6)
+    )],
+    [8, stack(
+        pad,
+        drums,
+        hh,
+        mel.degradeBy(0.6).lpf(saw.range(600, 300).slow(8)).lpq(5)
+    )],
+    [8, stack(
+        wave.lpf(250),
+        pad,
+        mel.degradeBy(0.6).lpf(saw.range(300, 100).slow(8)).lpq(5)
+    )],
+    [4, stack(
+        wave.lpf(400),
+        pad,
+    )],
+    [4, stack(
+        wave.lpf(200),
+    )],
+    [99999, s("-")]
+)
